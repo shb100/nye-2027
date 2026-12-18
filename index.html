@@ -2,7 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#a9bcc4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Happy New Year">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,500,100&display=swap" rel="stylesheet">
@@ -18,6 +23,8 @@
   html,body{height:100%;background:#141414;overflow:hidden;
     font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,"Segoe UI",Roboto,sans-serif;color:var(--ink)}
   body{display:flex;align-items:center;justify-content:center}
+  /* on phones, match the page colour to the card's blue so Safari tints its bars to blend in */
+  @media (max-width:699.98px){html,body{background:#a9bcc4}}
   button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 
   #stage{position:relative;width:100vw;height:100vh;height:100dvh;overflow:hidden;background:var(--bg);
