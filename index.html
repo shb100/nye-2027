@@ -2,12 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#a9bcc4">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Happy New Year">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,500,100&display=swap" rel="stylesheet">
@@ -23,8 +18,6 @@
   html,body{height:100%;background:#141414;overflow:hidden;
     font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,"Segoe UI",Roboto,sans-serif;color:var(--ink)}
   body{display:flex;align-items:center;justify-content:center}
-  /* on phones, match the page colour to the card's blue so Safari tints its bars to blend in */
-  @media (max-width:699.98px){html,body{background:#a9bcc4}}
   button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 
   #stage{position:relative;width:100vw;height:100vh;height:100dvh;overflow:hidden;background:var(--bg);
@@ -87,11 +80,10 @@
   .ph span{font-size:13px;opacity:.55;line-height:1.35}
   #hero{z-index:3;transform-origin:50% 50%;will-change:transform}
 
-  #track{position:absolute;inset:0;z-index:3;visibility:hidden}
+  #track{position:absolute;inset:0;z-index:3;visibility:hidden;will-change:transform}
   .slide{position:absolute;width:var(--cw);height:var(--ch)}
   .slide > .card{left:0;top:0}
-  .slide{transform-origin:50% 50%;will-change:transform}   /* each card moves on its own layer: no ghosting in iOS Safari */
-  .lock-front input{-webkit-user-select:text;user-select:text}   /* iOS won't let you type in a field that inherits user-select:none */
+  .slide{transform-origin:50% 50%}
 
   .gift{position:absolute;inset:0;perspective:1200px}
   .gift .flip{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,.7,.2,1)}
@@ -358,10 +350,8 @@ function layout(){
   const cw = Math.min(W * 0.75, (sheetTop - H * 0.095 - cardTop) / 1.4);   // ~80px clear above the sheet
   const ch = cw * 1.4;
   const cardCY = cardTop + ch / 2;
-  const envW = Math.min(W * 0.66, H * 0.33), envH = envW * 0.7656;   // proportions of the envelope artwork
-  // sit the envelope low enough that the card, at the top of its rise out of it, stays on screen
-  // (Safari's bars make the screen shorter; the 1.602 and .12 come from the card size and lift in openEnvelope)
-  const envCY = Math.min(H - envH / 2 - 90, Math.max(H * 0.55, H * 0.04 + H * 0.12 + envW * 1.602));
+  const envW = W * 0.66, envH = envW * 0.7656;          // proportions of the envelope artwork
+  const envCY = H * 0.55;
   const SIDE = 0.79;                                     // neighbouring cards shrink to 79%
   const gap = W * 0.092;                                 // ~36px between the card and the shrunken neighbour
   L = { W, H, cw, ch, cardCY, envW, envH, envCY, topY, counterTop, SIDE,
@@ -374,7 +364,7 @@ function layout(){
   R.setProperty('--cw', cw + 'px'); R.setProperty('--ch', ch + 'px');
 
   $('#counter').style.top = counterTop + 'px';
-  $('#hint').style.top = Math.max(H * 0.78, envCY + envH / 2 + 14) + 'px';
+  $('#hint').style.top = (H * 0.78) + 'px';
 
   if (env){
     Object.assign(env.style, { width: envW + 'px', height: envH + 'px',
@@ -448,9 +438,7 @@ async function openEnvelope(){
     { transform: 'perspective(1100px) rotateX(0deg)' },
     { transform: 'perspective(1100px) rotateX(180deg)' }
   ], { duration: 200 * T, easing: 'cubic-bezier(.4,0,.3,1)', fill: 'forwards' });
-  // the flap is exactly upright 39% of the way through its swing (that easing curve): tuck it behind the card then,
-  // and hide the seal, which Safari otherwise keeps drawing on top of the open flap
-  setTimeout(() => { flap.style.zIndex = 2; const sl = flap.querySelector('.seal'); if (sl) sl.style.visibility = 'hidden'; }, 78 * T);
+  setTimeout(() => flap.style.zIndex = 2, 100 * T);     // once it's past upright, tuck it behind the card
   // (no wait: like the recording, the card and envelope start moving the instant it opens)
 
   // 2. envelope lifts while the card shoots up out of it, decelerating; card ends with its bottom at the envelope's top edge
@@ -508,14 +496,12 @@ function showUI(){
 /* ---------- carousel ---------- */
 function setTrack(dx, animate){
   const tr = animate ? 'transform .42s cubic-bezier(.2,.85,.25,1)' : 'none';
-  // move each card itself (not a moving strip with shrinking cards inside it): nested transforms made Safari paint ghost copies of cards
-  track.style.transition = 'none';
-  track.style.transform = 'none';
-  const x = -index * L.step + dx;
+  track.style.transition = tr;
+  track.style.transform = `translateX(${-index * L.step + dx}px)`;
   slideEls.forEach((el, i) => {
     const d = Math.min(1, Math.abs((i - index) * L.step + dx) / L.step);
     el.style.transition = tr;
-    el.style.transform = `translate3d(${x}px, 0, 0) scale(${1 - (1 - L.SIDE) * d})`;
+    el.style.transform = `scale(${1 - (1 - L.SIDE) * d})`;
   });
 }
 function go(i){
